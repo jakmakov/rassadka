@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#2563eb" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>Рассадка класса</title>
+<style>
+  :root { --bg: #f1f5f9; --panel: #ffffff; --ink: #0f172a; --ink-soft: #334155; --muted: #64748b; --line: #e2e8f0; --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #eff6ff; --pin: #d97706; --solo: #7c3aed; --solo-soft: #f3e8ff; --bad: #dc2626; --bad-soft: #fef2f2; --ok: #16a34a; --radius: 14px; --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06); --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.08); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.45; }
+  .app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+  .sidebar { width: 390px; min-width: 390px; height: 100%; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+  .brand h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .brand .sub { color: var(--muted); font-size: 12px; }
+  .card-sec { background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius); padding: 13px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+  .sec-title { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+  .badge-count { background: var(--line); color: var(--ink-soft); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .badge-count.solo { background: var(--solo-soft); color: var(--solo); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; font-family: inherit; box-shadow: var(--shadow-sm); }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn.solo-btn { background: var(--solo); border-color: var(--solo); color: #fff; }
+  .btn.solo-btn:hover { background: #6d28d9; }
+  .btn.danger { color: var(--bad); background: #fff; }
+  .btn.danger:hover { background: var(--bad-soft); border-color: #fecaca; }
+  .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn.wide { width: 100%; }
+  .drop-file { display: block; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); cursor: pointer; font-size: 12px; background: #fff; transition: 0.15s; }
+  .drop-file:hover, .drop-file.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .drop-file b { color: var(--ink); display: block; margin-bottom: 2px; font-size: 13px; }
+  textarea, input[type=text], input[type=number], select { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); outline: none; }
+  textarea:focus, input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+  textarea { resize: vertical; min-height: 66px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid3 label { display: block; font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+  .grid3 input { margin-top: 4px; text-align: center; font-weight: 700; }
+  .search-box { margin-top: 8px; position: relative; }
+  .search-box input { padding-left: 28px; }
+  .search-box::before { content: "🔍"; position: absolute; left: 8px; top: 7px; font-size: 12px; opacity: 0.6; }
+  .student-list { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; margin-top: 8px; }
+  .student { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; cursor: pointer; background: #fff; border: 1px solid var(--line); font-size: 13px; transition: 0.15s; }
+  .student:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .student.touch-selected { border: 2px solid var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+  .student .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; }
+  .student.placed .dot { background: var(--accent); }
+  .student.pinned .dot { background: var(--pin); }
+  .student.solo .dot { background: var(--solo); }
+  .student.placed .nm { color: var(--muted); }
+  .student .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .st-actions { display: flex; gap: 2px; }
+  .icon-btn { border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; padding: 3px 6px; border-radius: 6px; }
+  .icon-btn:hover { background: #e2e8f0; color: var(--ink); }
+  .icon-btn.active-solo { background: var(--solo-soft); color: var(--solo); border-color: #d8b4fe; font-weight: 700; }
+  .icon-btn.del:hover { background: var(--bad-soft); color: var(--bad); }
+  .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 10px; }
+  .solo-add-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .solo-add-row select { flex: 1; }
+  .solo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .solo-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--solo-soft); color: var(--solo); border: 1px solid #d8b4fe; border-radius: 99px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
+  .solo-chip button { border: none; background: transparent; color: var(--solo); cursor: pointer; font-size: 14px; line-height: 1; padding: 0; }
+  .conflict-add { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .conflict-add select { flex: 1; }
+  .conflict-add .lbl { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+  .conflict-add input[type=number] { width: 54px; text-align: center; font-weight: 700; }
+  .conflict-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 12.5px; margin-bottom: 5px; }
+  .conflict-row .names { flex: 1; }
+  .conflict-row .tag { color: var(--muted); font-size: 11px; }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 6px; }
+  .main { flex: 1; height: 100%; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 11px 20px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; flex-shrink: 0; }
+  .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .counter { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-soft); background: #f8fafc; padding: 5px 11px; border-radius: 9px; border: 1px solid var(--line); }
+  .touch-banner { display: none; align-items: center; justify-content: space-between; background: var(--accent-soft); border-bottom: 1px solid #bfdbfe; color: var(--accent); padding: 8px 20px; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .touch-banner.show { display: flex; }
+  .capacity-alert { display: none; align-items: center; justify-content: space-between; background: var(--bad-soft); border-bottom: 1px solid #fecaca; color: var(--bad); padding: 9px 20px; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .capacity-alert.show { display: flex; }
+  .board-wrap { flex: 1; overflow: auto; padding: 20px; }
+  .board { background: #fff; border-radius: 18px; padding: 24px; box-shadow: var(--shadow-md); border: 1px solid var(--line); margin: 0 auto; max-width: 1200px; }
+  .board.pdf-exporting { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; max-width: none !important; }
+  .board.pdf-exporting .seat-controls, .board.pdf-exporting .legend { display: none !important; }
+  .board.pdf-exporting .seat.empty-hint::after { content: "" !important; }
+  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .bh-title { font-size: 20px; font-weight: 800; }
+  .bh-date { font-size: 12.5px; color: var(--muted); }
+  .front-bar { text-align: center; font-size: 11.5px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-soft); padding: 9px; border-radius: 10px; background: #f8fafc; margin-bottom: 18px; border: 1px solid var(--line); }
+  .grid { display: grid; gap: 14px; }
+  .desk-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .desk-label { font-size: 11px; font-weight: 600; color: var(--muted); padding-left: 2px; }
+  .desk { display: flex; gap: 7px; padding: 7px; border-radius: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; }
+  .desk.solo-desk { background: var(--solo-soft); border-color: #d8b4fe; }
+  .seat { position: relative; flex: 1; min-width: 88px; min-height: 64px; border-radius: 9px; border: 2px dashed #cbd5e1; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 8px; text-align: center; font-size: 13px; line-height: 1.25; word-break: break-word; user-select: none; cursor: pointer; transition: 0.15s; }
+  .seat.empty-hint::after { content: "свободно"; font-size: 11px; color: #94a3b8; }
+  .seat.blocked-solo { background: repeating-linear-gradient(-45deg, #faf5ff, #faf5ff 6px, #f3e8ff 6px, #f3e8ff 12px); border: 1px dashed #c084fc; color: var(--solo); font-size: 11px; font-weight: 600; }
+  .seat.blocked-solo::after { content: "один за партой"; }
+  .seat.occupied { border-style: solid; border-color: #93c5fd; font-weight: 700; background: linear-gradient(180deg, #ffffff, #eff6ff); }
+  .seat.pinned { border-color: var(--pin); background: linear-gradient(180deg, #fffbeb, #fef3c7); }
+  .seat.solo-seat { border-color: var(--solo); background: linear-gradient(180deg, #ffffff, #f3e8ff); }
+  .seat.touch-selected { border: 2.5px solid var(--accent) !important; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25); transform: scale(1.02); }
+  .seat-badges { position: absolute; top: 3px; left: 5px; font-size: 11px; pointer-events: none; }
+  .seat-name { pointer-events: none; }
+  .seat-controls { position: absolute; top: 3px; right: 3px; display: flex; gap: 2px; opacity: 0; transition: 0.15s; }
+  .seat:hover .seat-controls, .seat.touch-selected .seat-controls { opacity: 1; }
+  .seat-ctrl-btn { width: 22px; height: 22px; border: none; background: rgba(255,255,255,0.94); color: var(--ink-soft); font-size: 12px; cursor: pointer; border-radius: 5px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+  .seat-ctrl-btn:hover { background: var(--accent); color: #fff; }
+  .seat-ctrl-btn.solo-active { background: var(--solo); color: #fff; }
+  .seat-ctrl-btn.del:hover { background: var(--bad); color: #fff; }
+  .seat.over { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
+  .seat.dragging { opacity: 0.35; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .leg-box { width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 999; max-width: 85vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.err { background: var(--bad); }
+  #toast.ok { background: var(--ok); }
+  @media (max-width: 860px) {
+    html, body { height: auto; overflow-y: auto; }
+    .app { flex-direction: column; height: auto; width: 100%; overflow: visible; }
+    .sidebar { width: 100%; min-width: 0; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px; }
+    .main { height: auto; overflow: visible; }
+    .toolbar { padding: 10px 14px; }
+    .counter { margin-left: 0; width: 100%; justify-content: space-between; }
+    .board-wrap { padding: 12px; overflow-x: auto; }
+    .board { padding: 14px; border-radius: 14px; min-width: 540px; }
+    .seat-controls { opacity: 1; }
+  }
+  @media print {
+    .sidebar, .toolbar, .capacity-alert, .touch-banner, .seat-controls, .legend { display: none !important; }
+    .app, .main, .board-wrap { height: auto !important; overflow: visible !important; display: block !important; }
+    .board { box-shadow: none; border: none; padding: 0; max-width: 100%; min-width: 0; }
+    .seat.empty-hint::after { content: ""; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🪑</div>
+      <div><h1>Рассадка класса</h1><div class="sub">Конструктор для учителя</div></div>
+      <button class="btn primary sm" id="installAppBtn" style="margin-left:auto; display:none;">📲 Установить</button>
+    </div>
+    <div class="card-sec">
+      <div class="sec-head"><span class="sec-title">1. Список учеников</span><span class="badge-count" id="studentCountBadge">0</span></div>
+      <label class="drop-file" id="dropFile"><b>📂 Загрузить Excel (.xlsx / .xls / .csv)</b>перетащите файл сюда или нажмите<input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden /></label>
+      <div style="margin-top:8px;"><textarea id="namesInput" placeholder="Или вставьте список имён (каждое с новой строки)..."></textarea><button class="btn wide" id="applyNames" style="margin-top:6px;">Загрузить список</button></div>
+      <div class="search-box"><input type="text" id="searchStudent" placeholder="Быстрый поиск ученика..." /></div>
+      <div id="studentList" class="student-list"></div>
+      <button class="btn danger sm wide" id="clearStudents" style="margin-top:8px;">Очистить список учеников</button>
+    </div>
+    <div class="card-sec">
+      <div class="sec-head"><span class="sec-title">2. Сидят за партой одни</span><span class="badge-count solo" id="soloCountBadge">0</span></div>
+      <div class="solo-add-row"><select id="soloSelect"></select><button class="btn solo-btn sm" id="addSoloBtn">+ Одиночка</button></div>
+      <div id="soloList" class="solo-chips"></div>
+      <div class="hint">Сосед при этом не удаляется — он пересаживается на свободное место или выводится «Мест нет для: ...».</div>
+    </div>
+    <div class="card-sec">
+      <div class="sec-head"><span class="sec-title">3. Парты в кабинете</span><span class="badge-count" id="seatsCountBadge">0 мест</span></div>
+      <div class="grid3">
+        <label>Рядов <input type="number" id="inRows" min="1" max="15" value="3"></label>
+        <label>Парт в ряду <input type="number" id="inDown" min="1" max="15" value="5"></label>
+        <label>Мест за партой <input type="number" id="inSeats" min="1" max="4" value="2"></label>
+      </div>
+    </div>
+    <div class="card-sec">
+      <div class="sec-head"><span class="sec-title">4. Кого не сажать рядом</span><span class="badge-count" id="conflictCountBadge">0</span></div>
+      <div class="conflict-add"><select id="cA"></select><span style="color:var(--muted); font-weight:700;">↔</span><select id="cB"></select></div>
+      <div class="conflict-add"><span class="lbl">Не ближе:</span><input type="number" id="cD" min="1" max="15" value="1"><span class="lbl">парт</span><button class="btn primary sm" id="addConflict" style="margin-left:auto;">+ Добавить</button></div>
+      <div class="hint">1 = не за одной партой · 2 = не на соседних · 3 = через 2 парты.</div>
+      <div id="conflictList" style="margin-top:8px;"></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="toolbar">
+      <div class="toolbar-group"><input type="text" id="classTitle" value="Рассадка 7 «А» класса" style="width:210px; font-weight:700;" /><button class="btn primary" id="btnAuto">🎲 Рассадить автоматически</button></div>
+      <div class="toolbar-group"><button class="btn sm" id="btnUnpin">📌 Снять закрепления</button><button class="btn danger sm" id="btnClear">Очистить парты</button></div>
+      <div class="toolbar-group"><button class="btn sm" id="btnPdf">📄 Скачать PDF</button><button class="btn sm" id="btnPrint">🖨 Печать</button></div>
+      <div class="counter" id="counter"></div>
+    </div>
+    <div class="touch-banner" id="touchBanner">
+      <span id="touchBannerText">Выбран ученик: ... — нажмите на парту, чтобы посадить</span>
+      <div style="display:flex; gap:6px;"><button class="btn sm" id="touchPinBtn">📌 Закрепить</button><button class="btn sm" id="touchCancelBtn">Отмена</button></div>
+    </div>
+    <div class="capacity-alert" id="capacityAlert"><span id="capacityAlertText">⚠️ Внимание: в классе не хватает мест!</span></div>
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="board-head"><div class="bh-title" id="boardTitle">Рассадка 7 «А» класса</div><div class="bh-date" id="boardDate"></div></div>
+        <div class="front-bar">▲ ДОСКА / УЧИТЕЛЬСКИЙ СТОЛ ▲</div>
+        <div class="grid" id="grid"></div>
+        <div class="legend">
+          <div class="legend-item"><span class="leg-box" style="background:#eff6ff; border-color:#93c5fd;"></span> Обычная посадка</div>
+          <div class="legend-item"><span class="leg-box" style="background:#fef3c7; border-color:#d97706;"></span> 📌 Закреплён</div>
+          <div class="legend-item"><span class="leg-box" style="background:#f3e8ff; border-color:#7c3aed;"></span> 👤 Сидит один за партой</div>
+          <div class="legend-item">👆 На телефоне: нажмите на ученика, затем на место</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
+<script>
+(function setupPWA() {
+  const iconSvg = '<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2563eb"/><rect x="96" y="130" width="320" height="44" rx="14" fill="#ffffff"/><rect x="136" y="174" width="28" height="190" rx="10" fill="#bfdbfe"/><rect x="348" y="174" width="28" height="190" rx="10" fill="#bfdbfe"/><rect x="176" y="250" width="160" height="32" rx="10" fill="#ffffff"/><rect x="196" y="282" width="24" height="100" rx="8" fill="#dbeafe"/><rect x="292" y="282" width="24" height="100" rx="8" fill="#dbeafe"/></svg>';
+  const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+  const manifest = { name: 'Рассадка класса', short_name: 'Рассадка', start_url: './', display: 'standalone', background_color: '#f1f5f9', theme_color: '#2563eb', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }] };
+  const link = document.createElement('link'); link.rel = 'manifest'; link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' })); document.head.appendChild(link);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(function() {});
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault(); deferredPrompt = e;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) { btn.style.display = 'inline-flex'; btn.onclick = async function() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; btn.style.display = 'none'; }; }
+  });
+})();
+
+const S = { students: [], rows: 3, desksDown: 5, seatsPerDesk: 2, seats: {}, pinned: new Set(), solo: new Set(), conflicts: [] };
+let conflictMap = new Map(), dragData = null, dragOccurred = false, selectedSelection = null;
+function elById(id) { return document.getElementById(id); }
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
+function toast(msg, type) { const t = elById('toast'); t.textContent = msg; t.className = 'show' + (type ? ' ' + type : ''); clearTimeout(t._tm); t._tm = setTimeout(function() { t.className = ''; }, 3400); }
+function escapeHtml(s) { return String(s).replace(/[&<>'"]/g, function(m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+function deskCoords(key) { const p = key.split('_'); return [+p[0], +p[1]]; }
+function deskPrefix(key) { const p = key.split('_'); return p[0] + '_' + p[1]; }
+function cheb(k1, k2) { const c1 = deskCoords(k1), c2 = deskCoords(k2); return Math.max(Math.abs(c1[0] - c2[0]), Math.abs(c1[1] - c2[1])); }
+function setTouchSelection(sel) {
+  selectedSelection = sel; const banner = elById('touchBanner');
+  if (!sel) banner.classList.remove('show');
+  else {
+    const st = S.students.find(function(x) { return x.id === sel.id; });
+    elById('touchBannerText').textContent = 'Выбран: ' + (st ? st.name : '') + ' — нажмите на место за партой';
+    elById('touchPinBtn').style.display = sel.type === 'seat' ? 'inline-flex' : 'none';
+    if (sel.type === 'seat') elById('touchPinBtn').textContent = S.pinned.has(sel.id) ? '📌 Снять закрепление' : '📌 Закрепить';
+    banner.classList.add('show');
+  }
+  renderGrid(); renderStudents();
+}
+
+function rebuildConflicts() { conflictMap = new Map(); for (const c of S.conflicts) { const k = [c.a, c.b].sort().join(':'); conflictMap.set(k, Math.max(conflictMap.get(k) || 0, c.minDist)); } }
+function getConflict(a, b) { return conflictMap.get([a, b].sort().join(':')) || 0; }
+function seatOfStudent(id) { for (const entry of Object.entries(S.seats)) if (entry[1] === id) return entry[0]; return null; }
+
+function isSeatBlockedBySolo(key) {
+  if (S.seatsPerDesk <= 1) return false;
+  const parts = key.split('_').map(Number), dr = parts[0], dc = parts[1], s = parts[2];
+  for (let i = 0; i < S.seatsPerDesk; i++) { if (i === s) continue; const neighborId = S.seats[dr + '_' + dc + '_' + i]; if (neighborId && S.solo.has(neighborId)) return true; }
+  return false;
+}
+
+function checkCapacity() {
+  const totalDesks = S.rows * S.desksDown, rawSeats = totalDesks * S.seatsPerDesk;
+  const soloCount = S.students.filter(function(st) { return S.solo.has(st.id); }).length;
+  const effectiveSeats = rawSeats - soloCount * (S.seatsPerDesk - 1), deficit = S.students.length - effectiveSeats, deskDeficit = soloCount - totalDesks;
+  const alertBox = elById('capacityAlert'), alertText = elById('capacityAlertText');
+  if (deskDeficit > 0) { alertBox.classList.add('show'); alertText.textContent = '⚠️ Не хватает парт для одиночек: ' + soloCount + ', а всего парт ' + totalDesks + '. Добавьте минимум ' + deskDeficit + ' парт(ы).'; return { ok: false, effectiveSeats: effectiveSeats }; }
+  if (deficit > 0) { alertBox.classList.add('show'); alertText.textContent = '⚠️ В классе не хватает мест! Учеников: ' + S.students.length + ', доступных мест: ' + effectiveSeats + '. Не хватает ' + deficit + '.'; return { ok: false, effectiveSeats: effectiveSeats }; }
+  alertBox.classList.remove('show'); return { ok: true, effectiveSeats: effectiveSeats };
+}
+function findBestFreeSeatForStudent(studentId, excludeDeskPrefix) {
+  const candidates = [];
+  for (let dr = 0; dr < S.desksDown; dr++) {
+    for (let dc = 0; dc < S.rows; dc++) {
+      const dPref = dr + '_' + dc; if (excludeDeskPrefix && dPref === excludeDeskPrefix) continue;
+      let deskHasSolo = false;
+      for (let i = 0; i < S.seatsPerDesk; i++) { const occ = S.seats[dr + '_' + dc + '_' + i]; if (occ && S.solo.has(occ)) { deskHasSolo = true; break; } }
+      if (deskHasSolo) continue;
+      for (let s = 0; s < S.seatsPerDesk; s++) {
+        const k = dr + '_' + dc + '_' + s;
+        if (!S.seats[k]) {
+          let violations = 0;
+          for (const entry of Object.entries(S.seats)) { const ok = entry[0], oid = entry[1]; if (oid === studentId) continue; const md = getConflict(studentId, oid); if (md && cheb(k, ok) < md) violations++; }
+          candidates.push({ key: k, violations: violations });
+        }
+      }
+    }
+  }
+  if (!candidates.length) return null;
+  candidates.sort(function(a, b) { return a.violations - b.violations; }); return candidates[0].key;
+}
+
+function setSoloState(studentId, makeSolo) {
+  const st = S.students.find(function(x) { return x.id === studentId; }); if (!st) return;
+  if (!makeSolo) { S.solo.delete(studentId); toast(st.name + ' теперь может сидеть с соседом'); renderAll(); saveState(); return; }
+  S.solo.add(studentId); const currentKey = seatOfStudent(studentId), noSeatFor = [];
+  if (currentKey && S.seatsPerDesk > 1) {
+    const parts = currentKey.split('_').map(Number), dr = parts[0], dc = parts[1], s = parts[2], dPref = dr + '_' + dc;
+    for (let i = 0; i < S.seatsPerDesk; i++) {
+      if (i === s) continue;
+      const neighborKey = dr + '_' + dc + '_' + i, neighborId = S.seats[neighborKey]; if (!neighborId) continue;
+      const neighbor = S.students.find(function(x) { return x.id === neighborId; }); delete S.seats[neighborKey];
+      const newSeat = findBestFreeSeatForStudent(neighborId, dPref);
+      if (newSeat) S.seats[newSeat] = neighborId; else { S.pinned.delete(neighborId); if (neighbor) noSeatFor.push(neighbor.name); }
+    }
+  }
+  renderAll(); saveState();
+  if (noSeatFor.length) toast('Мест нет для: ' + noSeatFor.join(', '), 'err'); else toast(st.name + ' сидит один за партой', 'ok');
+}
+
+function toggleSolo(id) { setSoloState(id, !S.solo.has(id)); }
+function renderSoloPanel() {
+  const sel = elById('soloSelect'), box = elById('soloList');
+  const soloStudents = S.students.filter(function(s) { return S.solo.has(s.id); });
+  elById('soloCountBadge').textContent = soloStudents.length;
+  const candidates = S.students.filter(function(s) { return !S.solo.has(s.id); }), prev = sel.value; sel.innerHTML = '';
+  if (!candidates.length) sel.innerHTML = '<option value="">' + (S.students.length ? 'Все одиночки' : 'Нет учеников') + '</option>';
+  else { for (const st of candidates) sel.insertAdjacentHTML('beforeend', '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>'); if (prev && Array.from(sel.options).some(function(o) { return o.value === prev; })) sel.value = prev; }
+  box.innerHTML = '';
+  if (!soloStudents.length) { box.innerHTML = '<div class="hint" style="margin:0;">Пока никого нет.</div>'; return; }
+  for (const st of soloStudents) {
+    const chip = document.createElement('span'); chip.className = 'solo-chip'; chip.innerHTML = '<span>👤 ' + escapeHtml(st.name) + '</span>';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '×'; btn.onclick = function() { setSoloState(st.id, false); };
+    chip.appendChild(btn); box.appendChild(chip);
+  }
+}
+
+function renderAll() { const cap = checkCapacity(); renderGrid(); renderStudents(); renderSoloPanel(); renderConflictList(); renderCounter(cap); }
+
+function renderCounter(cap) {
+  const total = S.students.length, placed = S.students.filter(function(s) { return seatOfStudent(s.id); }).length, soloCount = S.students.filter(function(s) { return S.solo.has(s.id); }).length;
+  elById('studentCountBadge').textContent = total; elById('seatsCountBadge').textContent = cap.effectiveSeats + ' мест'; elById('conflictCountBadge').textContent = S.conflicts.length;
+  elById('counter').innerHTML = '<span>Размещено: <b>' + placed + '</b> / ' + total + '</span><span>Мест: <b>' + cap.effectiveSeats + '</b></span>' + (soloCount ? '<span style="color:var(--solo)">👤 <b>' + soloCount + '</b></span>' : '') + (S.pinned.size ? '<span style="color:var(--pin)">📌 <b>' + S.pinned.size + '</b></span>' : '');
+}
+function renderGrid() {
+  const grid = elById('grid'); grid.style.gridTemplateColumns = 'repeat(' + S.rows + ', minmax(160px, 1fr))'; grid.innerHTML = '';
+  for (let dr = 0; dr < S.desksDown; dr++) {
+    for (let dc = 0; dc < S.rows; dc++) {
+      const deskWrap = document.createElement('div'); deskWrap.className = 'desk-wrap';
+      const lbl = document.createElement('div'); lbl.className = 'desk-label'; lbl.textContent = (dc + 1) + ' ряд · ' + (dr + 1) + ' парта'; deskWrap.appendChild(lbl);
+      const desk = document.createElement('div'); desk.className = 'desk'; let deskHasSolo = false;
+      for (let s = 0; s < S.seatsPerDesk; s++) {
+        const key = dr + '_' + dc + '_' + s, seat = document.createElement('div'); seat.className = 'seat'; seat.dataset.key = key;
+        const sid = S.seats[key];
+        if (sid) {
+          const st = S.students.find(function(x) { return x.id === sid; });
+          if (st) {
+            const isPinned = S.pinned.has(sid), isSolo = S.solo.has(sid); if (isSolo) deskHasSolo = true;
+            seat.classList.add('occupied'); if (isPinned) seat.classList.add('pinned'); if (isSolo) seat.classList.add('solo-seat');
+            if (selectedSelection && selectedSelection.type === 'seat' && selectedSelection.key === key) seat.classList.add('touch-selected');
+            seat.draggable = true;
+            const badges = document.createElement('div'); badges.className = 'seat-badges'; if (isPinned) badges.innerHTML += '<span>📌</span>'; if (isSolo) badges.innerHTML += '<span>👤</span>'; seat.appendChild(badges);
+            const nm = document.createElement('span'); nm.className = 'seat-name'; nm.textContent = st.name; seat.appendChild(nm);
+            const ctrls = document.createElement('div'); ctrls.className = 'seat-controls';
+            const soloBtn = document.createElement('button'); soloBtn.type = 'button'; soloBtn.className = 'seat-ctrl-btn' + (isSolo ? ' solo-active' : ''); soloBtn.textContent = '👤'; soloBtn.dataset.action = 'solo';
+            const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'seat-ctrl-btn del'; delBtn.textContent = '×'; delBtn.dataset.action = 'remove';
+            ctrls.appendChild(soloBtn); ctrls.appendChild(delBtn); seat.appendChild(ctrls);
+          }
+        } else seat.classList.add(isSeatBlockedBySolo(key) ? 'blocked-solo' : 'empty-hint');
+        desk.appendChild(seat);
+      }
+      if (deskHasSolo) desk.classList.add('solo-desk'); deskWrap.appendChild(desk); grid.appendChild(deskWrap);
+    }
+  }
+  elById('boardTitle').textContent = elById('classTitle').value || 'Рассадка';
+  elById('boardDate').textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function renderStudents() {
+  const list = elById('studentList'), query = (elById('searchStudent').value || '').trim().toLowerCase(); list.innerHTML = '';
+  const filtered = S.students.filter(function(st) { return st.name.toLowerCase().includes(query); });
+  if (!filtered.length) { list.innerHTML = '<div class="empty">' + (S.students.length ? 'Не найдено' : 'Список пуст') + '</div>'; return; }
+  for (const st of filtered) {
+    const el = document.createElement('div'); el.className = 'student'; el.draggable = true; el.dataset.id = st.id;
+    if (seatOfStudent(st.id)) el.classList.add('placed'); if (S.pinned.has(st.id)) el.classList.add('pinned'); if (S.solo.has(st.id)) el.classList.add('solo');
+    if (selectedSelection && selectedSelection.type === 'student' && selectedSelection.id === st.id) el.classList.add('touch-selected');
+    const dot = document.createElement('span'); dot.className = 'dot';
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = st.name;
+    const actions = document.createElement('div'); actions.className = 'st-actions';
+    const soloBtn = document.createElement('button'); soloBtn.type = 'button'; soloBtn.className = 'icon-btn' + (S.solo.has(st.id) ? ' active-solo' : ''); soloBtn.textContent = '👤'; soloBtn.onclick = function(e) { e.stopPropagation(); toggleSolo(st.id); };
+    const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'icon-btn del'; delBtn.textContent = '×'; delBtn.onclick = function(e) { e.stopPropagation(); deleteStudent(st.id); };
+    actions.appendChild(soloBtn); actions.appendChild(delBtn); el.appendChild(dot); el.appendChild(nm); el.appendChild(actions);
+    el.addEventListener('click', function() { if (selectedSelection && selectedSelection.type === 'student' && selectedSelection.id === st.id) setTouchSelection(null); else setTouchSelection({ type: 'student', id: st.id }); });
+    el.addEventListener('dragstart', function(e) { dragOccurred = false; dragData = { type: 'student', id: st.id }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', st.id); });
+    el.addEventListener('dragend', function() { dragData = null; }); list.appendChild(el);
+  }
+}
+
+function renderConflictList() {
+  const box = elById('conflictList'); box.innerHTML = '';
+  if (!S.conflicts.length) { box.innerHTML = '<div class="hint">Запретов пока нет.</div>'; return; }
+  S.conflicts.forEach(function(c, i) {
+    const a = S.students.find(function(s) { return s.id === c.a; }), b = S.students.find(function(s) { return s.id === c.b; }); if (!a || !b) return;
+    const row = document.createElement('div'); row.className = 'conflict-row';
+    row.innerHTML = '<div class="names"><b>' + escapeHtml(a.name) + '</b> ↔ <b>' + escapeHtml(b.name) + '</b><div class="tag">' + (c.minDist === 1 ? 'не за одной партой' : 'не ближе ' + c.minDist + ' парт') + '</div></div>';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'icon-btn del'; x.textContent = '×'; x.onclick = function() { S.conflicts.splice(i, 1); rebuildConflicts(); renderAll(); saveState(); };
+    row.appendChild(x); box.appendChild(row);
+  });
+}
+
+function renderConflictSelects() {
+  const a = elById('cA'), b = elById('cB'), prevA = a.value, prevB = b.value; a.innerHTML = ''; b.innerHTML = '';
+  if (!S.students.length) { a.innerHTML = '<option>—</option>'; b.innerHTML = '<option>—</option>'; return; }
+  for (const st of S.students) { a.insertAdjacentHTML('beforeend', '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>'); b.insertAdjacentHTML('beforeend', '<option value="' + st.id + '">' + escapeHtml(st.name) + '</option>'); }
+  a.value = prevA && Array.from(a.options).some(function(o) { return o.value === prevA; }) ? prevA : S.students[0].id;
+  b.value = prevB && Array.from(b.options).some(function(o) { return o.value === prevB; }) ? prevB : (S.students[1] ? S.students[1].id : S.students[0].id);
+}
+
+function deleteStudent(id) {
+  const st = S.students.find(function(s) { return s.id === id; }); if (!st) return;
+  for (const k of Object.keys(S.seats)) if (S.seats[k] === id) delete S.seats[k];
+  S.pinned.delete(id); S.solo.delete(id); S.conflicts = S.conflicts.filter(function(c) { return c.a !== id && c.b !== id; }); S.students = S.students.filter(function(s) { return s.id !== id; });
+  if (selectedSelection && selectedSelection.id === id) setTouchSelection(null);
+  rebuildConflicts(); renderConflictSelects(); renderAll(); saveState(); toast('Удалён: ' + st.name);
+}
+function parseStudentsFromSheet(rows) {
+  if (!rows || !rows.length) return [];
+  const first = (rows[0] || []).map(function(x) { return String(x || '').trim().toLowerCase(); });
+  function find() { const ws = Array.from(arguments); return first.findIndex(function(c) { return ws.some(function(w) { return c.includes(w); }); }); }
+  const famIdx = find('фамилия', 'surname', 'last name'), nameIdx = find('имя', 'name', 'first name'), fioIdx = find('фио'), uchIdx = find('ученик', 'обучающ', 'учащ', 'список');
+  let colStart = 0, colEnd = 0, startRow = 0, headerFound = false;
+  if (fioIdx >= 0) { colStart = colEnd = fioIdx; startRow = 1; headerFound = true; }
+  else if (famIdx >= 0 && nameIdx >= 0 && Math.abs(famIdx - nameIdx) === 1) { colStart = Math.min(famIdx, nameIdx); colEnd = Math.max(famIdx, nameIdx); startRow = 1; headerFound = true; }
+  else if (uchIdx >= 0) { colStart = colEnd = uchIdx; startRow = 1; headerFound = true; }
+  else if (nameIdx >= 0) { colStart = colEnd = nameIdx; startRow = 1; headerFound = true; }
+  if (!headerFound) {
+    const width = Math.max.apply(null, rows.map(function(r) { return r.length; })); let best = 0, bestCount = -1;
+    for (let c = 0; c < width; c++) { let n = 0; for (const r of rows) { const v = String(r[c] || '').trim(); if (v && isNaN(Number(v)) && v.length > 1) n++; } if (n > bestCount) { bestCount = n; best = c; } }
+    colStart = colEnd = best; startRow = 0;
+  }
+  const out = [];
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i] || [], parts = [];
+    for (let c = colStart; c <= colEnd; c++) { const v = String(r[c] || '').trim(); if (v) parts.push(v); }
+    const name = parts.join(' ').trim();
+    if (name && isNaN(Number(name))) out.push(name);
+  }
+  return out;
+}
+
+function applyStudents(names) {
+  const clean = names.map(function(n) { return String(n).trim(); }).filter(Boolean);
+  S.students = clean.map(function(n) { return { id: uid(), name: n }; }); S.seats = {}; S.pinned.clear(); S.solo.clear(); S.conflicts = [];
+  setTouchSelection(null); rebuildConflicts(); renderConflictSelects(); renderAll(); saveState(); toast('Загружено учеников: ' + S.students.length, 'ok');
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer(), wb = XLSX.read(buf, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, blankrows: false, defval: '' }), names = parseStudentsFromSheet(rows);
+    if (!names.length) { toast('Не удалось найти имена в файле', 'err'); return; }
+    applyStudents(names);
+  } catch (e) { toast('Ошибка чтения файла', 'err'); }
+}
+
+function handleDrop(targetKey, data) {
+  if (isSeatBlockedBySolo(targetKey)) { toast('За этой партой ученик сидит один!', 'err'); return; }
+  const movingId = data.type === 'student' ? data.id : S.seats[data.key]; if (!movingId) return;
+  if (S.solo.has(movingId) && S.seatsPerDesk > 1) {
+    const parts = targetKey.split('_').map(Number), tdr = parts[0], tdc = parts[1];
+    for (let i = 0; i < S.seatsPerDesk; i++) { const occ = S.seats[tdr + '_' + tdc + '_' + i]; if (occ && occ !== movingId) { toast('Одиночке нужна пустая парта', 'err'); return; } }
+  }
+  const targetOccupant = S.seats[targetKey], prevKey = seatOfStudent(movingId);
+  if (data.type === 'student') {
+    if (targetOccupant && targetOccupant !== movingId) { toast('Место занято', 'err'); return; }
+    if (prevKey) delete S.seats[prevKey]; S.seats[targetKey] = movingId;
+  } else {
+    if (data.key === targetKey) return;
+    if (targetOccupant) { if (S.solo.has(targetOccupant)) { toast('Нельзя поменять с одиночкой', 'err'); return; } S.seats[prevKey] = targetOccupant; } else delete S.seats[prevKey];
+    S.seats[targetKey] = movingId;
+  }
+  renderAll(); saveState();
+}
+function countViolations(seatOf) { let v = 0; for (const c of S.conflicts) { const ka = seatOf.get(c.a), kb = seatOf.get(c.b); if (ka && kb && cheb(ka, kb) < c.minDist) v++; } return v; }
+function sortDesksNearBoard(desks) { return desks.map(function(d) { const dr = +d.split('_')[0]; return { d: d, weight: dr * 1.35 + Math.random() * 1.15 }; }).sort(function(a, b) { return a.weight - b.weight; }).map(function(item) { return item.d; }); }
+function sortSeatsNearBoard(seats) { return seats.map(function(k) { const dr = +k.split('_')[0]; return { k: k, weight: dr * 1.35 + Math.random() * 1.15 }; }).sort(function(a, b) { return a.weight - b.weight; }).map(function(item) { return item.k; }); }
+
+function autoArrange() {
+  if (!S.students.length) { toast('Сначала добавьте учеников', 'err'); return; }
+  const cap = checkCapacity(); if (!cap.ok) { toast('Не хватает мест в классе!', 'err'); return; }
+  setTouchSelection(null); const pinnedSeats = new Map(), pinnedDesks = new Set();
+  for (const entry of Object.entries(S.seats)) { const k = entry[0], id = entry[1]; if (S.pinned.has(id) && S.students.some(function(s) { return s.id === id; })) { pinnedSeats.set(k, id); if (S.solo.has(id)) pinnedDesks.add(deskPrefix(k)); } }
+  const pinnedIds = new Set(pinnedSeats.values()), unpinnedSolo = S.students.filter(function(s) { return !pinnedIds.has(s.id) && S.solo.has(s.id); }), unpinnedRegular = S.students.filter(function(s) { return !pinnedIds.has(s.id) && !S.solo.has(s.id); });
+  const freeDesks = [];
+  for (let dr = 0; dr < S.desksDown; dr++) for (let dc = 0; dc < S.rows; dc++) { let empty = true; for (let s = 0; s < S.seatsPerDesk; s++) if (pinnedSeats.has(dr + '_' + dc + '_' + s)) empty = false; if (empty) freeDesks.push(dr + '_' + dc); }
+  let best = null, bestScore = Infinity;
+  for (let att = 0; att < 120; att++) {
+    const seatOf = new Map(), occupied = new Map(pinnedSeats); for (const entry of pinnedSeats) seatOf.set(entry[1], entry[0]);
+    const desksPool = sortDesksNearBoard(freeDesks);
+    for (const st of shuffle(unpinnedSolo.slice())) { const chosenKey = desksPool.shift() + '_0'; occupied.set(chosenKey, st.id); seatOf.set(st.id, chosenKey); }
+    const soloDesksNow = new Set(pinnedDesks); for (const st of unpinnedSolo) soloDesksNow.add(deskPrefix(seatOf.get(st.id)));
+    const freeSeatsRaw = [];
+    for (let dr = 0; dr < S.desksDown; dr++) for (let dc = 0; dc < S.rows; dc++) { if (soloDesksNow.has(dr + '_' + dc)) continue; for (let s = 0; s < S.seatsPerDesk; s++) { const k = dr + '_' + dc + '_' + s; if (!occupied.has(k)) freeSeatsRaw.push(k); } }
+    const orderedFreeSeats = sortSeatsNearBoard(freeSeatsRaw), regOrder = shuffle(unpinnedRegular.slice());
+    for (const st of regOrder) { const chosenK = orderedFreeSeats.shift(); occupied.set(chosenK, st.id); seatOf.set(st.id, chosenK); }
+    let score = countViolations(seatOf); const movReg = unpinnedRegular.map(function(s) { return s.id; });
+    for (let step = 0; step < 4000 && score > 0 && movReg.length > 1; step++) {
+      const a = movReg[(Math.random() * movReg.length) | 0], b = movReg[(Math.random() * movReg.length) | 0]; if (a === b) continue;
+      const ka = seatOf.get(a), kb = seatOf.get(b); seatOf.set(a, kb); seatOf.set(b, ka);
+      const nv = countViolations(seatOf); if (nv <= score) score = nv; else { seatOf.set(a, ka); seatOf.set(b, kb); }
+    }
+    if (score < bestScore) { bestScore = score; best = new Map(seatOf); } if (bestScore === 0) break;
+  }
+  S.seats = {}; for (const entry of best) S.seats[entry[1]] = entry[0];
+  renderAll(); saveState(); toast(bestScore > 0 ? 'Осталось конфликтов: ' + bestScore : 'Рассадка готова!', bestScore > 0 ? 'err' : 'ok');
+}
+async function exportPDF() {
+  const board = elById('board');
+  try {
+    if (typeof html2canvas !== 'function' || !window.jspdf) { window.print(); return; }
+    toast('Формирую PDF...'); board.classList.add('pdf-exporting'); await new Promise(function(r) { requestAnimationFrame(r); });
+    const canvas = await html2canvas(board, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: Math.max(document.documentElement.clientWidth, board.scrollWidth + 80), windowHeight: Math.max(document.documentElement.clientHeight, board.scrollHeight + 80) });
+    board.classList.remove('pdf-exporting');
+    const img = canvas.toDataURL('image/png', 1.0), jsPDF = window.jspdf.jsPDF, pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), maxW = pw - 24, maxH = ph - 24;
+    let w = maxW, h = (w * canvas.height) / canvas.width; if (h > maxH) { h = maxH; w = (h * canvas.width) / canvas.height; }
+    pdf.addImage(img, 'PNG', (pw - w) / 2, (ph - h) / 2, w, h, undefined, 'FAST');
+    const fn = (elById('classTitle').value || 'rassadka').trim() || 'rassadka';
+    pdf.save(fn + '.pdf'); toast('PDF сохранён!', 'ok');
+  } catch (e) { board.classList.remove('pdf-exporting'); window.print(); }
+}
+
+let saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function() { try { localStorage.setItem('rassadka_v8', JSON.stringify({ students: S.students, rows: S.rows, desksDown: S.desksDown, seatsPerDesk: S.seatsPerDesk, seats: S.seats, pinned: Array.from(S.pinned), solo: Array.from(S.solo), conflicts: S.conflicts, title: elById('classTitle').value })); } catch (e) {} }, 200);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('rassadka_v8') || localStorage.getItem('rassadka_v7') || localStorage.getItem('rassadka_v6') || localStorage.getItem('rassadka_v5'); if (!raw) return;
+    const d = JSON.parse(raw); S.students = d.students || []; S.rows = d.rows || 3; S.desksDown = d.desksDown || 5; S.seatsPerDesk = d.seatsPerDesk || 2;
+    S.seats = d.seats || {}; S.pinned = new Set(d.pinned || []); S.solo = new Set(d.solo || []); S.conflicts = d.conflicts || [];
+    if (d.title) elById('classTitle').value = d.title; elById('inRows').value = S.rows; elById('inDown').value = S.desksDown; elById('inSeats').value = S.seatsPerDesk; rebuildConflicts();
+  } catch (e) {}
+}
+
+function init() {
+  loadState();
+  function syncDims() {
+    S.rows = Math.max(1, Math.min(15, +elById('inRows').value || 1)); S.desksDown = Math.max(1, Math.min(15, +elById('inDown').value || 1)); S.seatsPerDesk = Math.max(1, Math.min(4, +elById('inSeats').value || 2));
+    elById('inRows').value = S.rows; elById('inDown').value = S.desksDown; elById('inSeats').value = S.seatsPerDesk;
+    const valid = new Set(); for (let dr = 0; dr < S.desksDown; dr++) for (let dc = 0; dc < S.rows; dc++) for (let s = 0; s < S.seatsPerDesk; s++) valid.add(dr + '_' + dc + '_' + s);
+    for (const k of Object.keys(S.seats)) if (!valid.has(k)) delete S.seats[k]; for (const id of Array.from(S.pinned)) if (!seatOfStudent(id)) S.pinned.delete(id);
+    renderAll(); saveState();
+  }
+  elById('inRows').addEventListener('change', syncDims); elById('inDown').addEventListener('change', syncDims); elById('inSeats').addEventListener('change', syncDims); elById('searchStudent').addEventListener('input', renderStudents);
+  elById('touchCancelBtn').addEventListener('click', function() { setTouchSelection(null); });
+  elById('touchPinBtn').addEventListener('click', function() { if (!selectedSelection) return; const id = selectedSelection.id; if (S.pinned.has(id)) { S.pinned.delete(id); toast('Закрепление снято'); } else { S.pinned.add(id); toast('Ученик закреплён 📌'); } setTouchSelection(null); saveState(); });
+  elById('addSoloBtn').addEventListener('click', function() { const id = elById('soloSelect').value; if (!id) { toast('Выберите ученика', 'err'); return; } setSoloState(id, true); });
+  elById('classTitle').addEventListener('input', function() { elById('boardTitle').textContent = elById('classTitle').value || 'Рассадка'; saveState(); });
+  const fileInput = elById('fileInput'), dropZone = elById('dropFile');
+  fileInput.addEventListener('change', function(e) { handleFile(e.target.files[0]); fileInput.value = ''; });
+  ['dragenter', 'dragover'].forEach(function(ev) { dropZone.addEventListener(ev, function(e) { e.preventDefault(); dropZone.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function(ev) { dropZone.addEventListener(ev, function(e) { e.preventDefault(); dropZone.classList.remove('over'); }); });
+  dropZone.addEventListener('drop', function(e) { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+  elById('applyNames').addEventListener('click', function() { const names = elById('namesInput').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean); if (!names.length) { toast('Список пуст', 'err'); return; } applyStudents(names); });
+  elById('clearStudents').addEventListener('click', function() { if (!S.students.length || !confirm('Удалить всех учеников?')) return; S.students = []; S.seats = {}; S.pinned.clear(); S.solo.clear(); S.conflicts = []; setTouchSelection(null); rebuildConflicts(); renderConflictSelects(); renderAll(); saveState(); });
+  elById('addConflict').addEventListener('click', function() {
+    const a = elById('cA').value, b = elById('cB').value, d = Math.max(1, Math.min(15, +elById('cD').value || 1)); elById('cD').value = d;
+    if (!a || !b || a === b) { toast('Выберите двух разных учеников', 'err'); return; }
+    if (S.conflicts.some(function(c) { return (c.a === a && c.b === b) || (c.a === b && c.b === a); })) { toast('Уже добавлено', 'err'); return; }
+    S.conflicts.push({ a: a, b: b, minDist: d }); rebuildConflicts(); renderAll(); saveState();
+  });
+  elById('btnAuto').addEventListener('click', autoArrange); elById('btnUnpin').addEventListener('click', function() { S.pinned.clear(); renderAll(); saveState(); toast('Закрепления сняты'); });
+  elById('btnClear').addEventListener('click', function() { S.seats = {}; S.pinned.clear(); setTouchSelection(null); renderAll(); saveState(); toast('Парты очищены'); });
+  elById('btnPdf').addEventListener('click', exportPDF); elById('btnPrint').addEventListener('click', function() { window.print(); });
+  const grid = elById('grid');
+  grid.addEventListener('dragstart', function(e) { const seat = e.target.closest('.seat'); if (!seat || !seat.classList.contains('occupied')) return; dragOccurred = true; dragData = { type: 'seat', key: seat.dataset.key }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', seat.dataset.key); });
+  grid.addEventListener('dragend', function() { dragData = null; });
+  grid.addEventListener('dragover', function(e) { const seat = e.target.closest('.seat'); if (!seat || !dragData) return; e.preventDefault(); seat.classList.add('over'); });
+  grid.addEventListener('dragleave', function(e) { const seat = e.target.closest('.seat'); if (seat) seat.classList.remove('over'); });
+  grid.addEventListener('drop', function(e) { const seat = e.target.closest('.seat'); if (!seat || !dragData) return; e.preventDefault(); seat.classList.remove('over'); const data = dragData; dragData = null; handleDrop(seat.dataset.key, data); });
+  grid.addEventListener('click', function(e) {
+    if (dragOccurred) { dragOccurred = false; return; }
+    const seat = e.target.closest('.seat'); if (!seat) return; const key = seat.dataset.key, id = S.seats[key];
+    const actionBtn = e.target.closest('[data-action]');
+    if (actionBtn && id) { if (actionBtn.dataset.action === 'remove') { delete S.seats[key]; S.pinned.delete(id); if (selectedSelection && selectedSelection.id === id) setTouchSelection(null); renderAll(); saveState(); } else if (actionBtn.dataset.action === 'solo') toggleSolo(id); return; }
+    if (selectedSelection) { const sel = selectedSelection; setTouchSelection(null); if (sel.type === 'seat' && sel.key === key) { if (S.pinned.has(id)) { S.pinned.delete(id); toast('Закрепление снято'); } else { S.pinned.add(id); toast('Ученик закреплён 📌'); } renderAll(); saveState(); } else handleDrop(key, sel); return; }
+    if (id) { const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0; if (isTouch) setTouchSelection({ type: 'seat', key: key, id: id }); else { if (S.pinned.has(id)) { S.pinned.delete(id); toast('Закрепление снято'); } else { S.pinned.add(id); toast('Ученик закреплён 📌'); } renderAll(); saveState(); } }
+  });
+  renderConflictSelects(); rebuildConflicts(); renderAll();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
